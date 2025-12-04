@@ -270,14 +270,390 @@ for line in io::BufReader::new(file).lines() {
 }
 ```
 
+## Closures
+
+```rust
+// Basic closure
+let add_one = |x| x + 1;
+let result = add_one(5);  // 6
+
+// With type annotations
+let multiply = |x: i32, y: i32| -> i32 { x * y };
+
+// Capturing environment
+let multiplier = 3;
+let scale = |x| x * multiplier;  // Captures multiplier
+
+// Mutable capture (FnMut)
+let mut counter = 0;
+let mut increment = || {
+    counter += 1;
+    counter
+};
+
+// Taking ownership (FnOnce)
+let list = vec![1, 2, 3];
+let consume = || drop(list);  // Takes ownership
+
+// Force move
+let data = vec![1, 2, 3];
+let closure = move || println!("{:?}", data);
+
+// As function parameter
+fn apply<F>(x: i32, f: F) -> i32
+where
+    F: Fn(i32) -> i32,
+{
+    f(x)
+}
+```
+
+## Modules
+
+```rust
+// Define module
+mod math {
+    pub fn add(a: i32, b: i32) -> i32 {
+        a + b
+    }
+    
+    fn private_function() {
+        // Not accessible outside module
+    }
+}
+
+// Use module
+use math::add;
+let result = add(2, 3);
+
+// Nested modules
+mod outer {
+    pub mod inner {
+        pub fn function() {}
+    }
+}
+
+// File-based modules
+// In lib.rs or main.rs:
+mod my_module;  // Looks for my_module.rs or my_module/mod.rs
+
+// Re-export
+pub use math::add;
+```
+
+## Traits & Generics
+
+```rust
+// Define trait
+trait Printable {
+    fn print(&self);
+    
+    // Default implementation
+    fn print_twice(&self) {
+        self.print();
+        self.print();
+    }
+}
+
+// Implement trait
+struct Person {
+    name: String,
+}
+
+impl Printable for Person {
+    fn print(&self) {
+        println!("{}", self.name);
+    }
+}
+
+// Generic function
+fn largest<T: PartialOrd>(list: &[T]) -> &T {
+    let mut largest = &list[0];
+    for item in list {
+        if item > largest {
+            largest = item;
+        }
+    }
+    largest
+}
+
+// Multiple trait bounds
+fn process<T: Clone + std::fmt::Display>(item: T) {
+    println!("{}", item);
+}
+
+// Where clause
+fn complex<T, U>(t: T, u: U) -> i32
+where
+    T: std::fmt::Display + Clone,
+    U: Clone + std::fmt::Debug,
+{
+    // ...
+    42
+}
+
+// Generic struct
+struct Point<T> {
+    x: T,
+    y: T,
+}
+
+impl<T> Point<T> {
+    fn new(x: T, y: T) -> Self {
+        Point { x, y }
+    }
+}
+```
+
+## Lifetimes
+
+```rust
+// Basic lifetime annotation
+fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {
+    if x.len() > y.len() { x } else { y }
+}
+
+// Struct with lifetime
+struct Excerpt<'a> {
+    text: &'a str,
+}
+
+impl<'a> Excerpt<'a> {
+    fn new(text: &'a str) -> Self {
+        Excerpt { text }
+    }
+}
+
+// Multiple lifetimes
+fn first<'a, 'b>(x: &'a str, y: &'b str) -> &'a str {
+    x
+}
+
+// Static lifetime
+let s: &'static str = "I live forever";
+
+// Lifetime elision (compiler infers)
+fn first_word(s: &str) -> &str {
+    &s[..1]
+}
+```
+
+## Testing
+
+```rust
+// Unit test
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn it_works() {
+        assert_eq!(2 + 2, 4);
+    }
+
+    #[test]
+    fn test_with_result() -> Result<(), String> {
+        if 2 + 2 == 4 {
+            Ok(())
+        } else {
+            Err(String::from("two plus two does not equal four"))
+        }
+    }
+
+    #[test]
+    #[should_panic]
+    fn it_panics() {
+        panic!("This test should panic");
+    }
+
+    #[test]
+    #[ignore]
+    fn expensive_test() {
+        // Run with: cargo test -- --ignored
+    }
+}
+
+// Assertions
+assert!(condition);
+assert_eq!(left, right);
+assert_ne!(left, right);
+```
+
+## String Manipulation
+
+```rust
+// Create strings
+let s1 = String::from("hello");
+let s2 = "world".to_string();
+
+// Concatenation
+let s3 = s1 + " " + &s2;
+let s4 = format!("{} {}", "hello", "world");
+
+// Methods
+let s = String::from("  hello world  ");
+s.trim();                    // "hello world"
+s.to_uppercase();            // "  HELLO WORLD  "
+s.replace("world", "Rust");  // "  hello Rust  "
+s.contains("hello");         // true
+s.starts_with("  h");        // true
+
+// Split
+let parts: Vec<&str> = "a,b,c".split(',').collect();
+
+// Parse
+let num: i32 = "42".parse().unwrap();
+
+// Chars
+for c in "hello".chars() {
+    println!("{}", c);
+}
+```
+
+## CSV Parsing
+
+```rust
+use csv::Reader;
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Deserialize, Serialize)]
+struct Record {
+    name: String,
+    age: u32,
+    city: String,
+}
+
+// Read CSV
+let mut reader = Reader::from_path("data.csv")?;
+for result in reader.deserialize() {
+    let record: Record = result?;
+    println!("{:?}", record);
+}
+
+// Write CSV
+use csv::Writer;
+let mut writer = Writer::from_path("output.csv")?;
+writer.serialize(Record {
+    name: "Alice".to_string(),
+    age: 30,
+    city: "NYC".to_string(),
+})?;
+writer.flush()?;
+```
+
+## JSON Parsing
+
+```rust
+use serde::{Deserialize, Serialize};
+use serde_json;
+
+#[derive(Debug, Deserialize, Serialize)]
+struct Person {
+    name: String,
+    age: u32,
+}
+
+// Parse JSON
+let json_str = r#"{"name": "Alice", "age": 30}"#;
+let person: Person = serde_json::from_str(json_str)?;
+
+// Serialize to JSON
+let person = Person {
+    name: "Bob".to_string(),
+    age: 25,
+};
+let json = serde_json::to_string(&person)?;
+let pretty_json = serde_json::to_string_pretty(&person)?;
+```
+
+## Parallel Processing (Rayon)
+
+```rust
+use rayon::prelude::*;
+
+// Parallel iterator
+let sum: i32 = (1..1000)
+    .into_par_iter()
+    .map(|x| x * 2)
+    .sum();
+
+// Parallel operations on collections
+let mut vec = vec![1, 2, 3, 4, 5];
+vec.par_iter_mut().for_each(|x| *x *= 2);
+
+// Parallel filter and map
+let results: Vec<i32> = data
+    .par_iter()
+    .filter(|x| **x > 0)
+    .map(|x| x * 2)
+    .collect();
+```
+
+## Performance Optimization
+
+```rust
+// Pre-allocate capacity
+let mut vec = Vec::with_capacity(1000);
+for i in 0..1000 {
+    vec.push(i);
+}
+
+// Use iterators (zero-cost abstractions)
+let sum: i32 = data.iter().sum();  // Better than manual loop
+
+// String building
+let capacity = strings.iter().map(|s| s.len()).sum();
+let mut result = String::with_capacity(capacity);
+for s in strings {
+    result.push_str(s);
+}
+
+// Choose right data structure
+use std::collections::HashMap;
+let mut map = HashMap::new();  // O(1) lookup vs Vec O(n)
+
+// Avoid cloning when possible
+fn process(data: &[i32]) {  // Borrow instead of clone
+    // ...
+}
+```
+
+## Benchmarking (Criterion)
+
+```rust
+// In benches/my_benchmark.rs
+use criterion::{black_box, criterion_group, criterion_main, Criterion};
+
+fn fibonacci(n: u64) -> u64 {
+    match n {
+        0 => 1,
+        1 => 1,
+        n => fibonacci(n-1) + fibonacci(n-2),
+    }
+}
+
+fn criterion_benchmark(c: &mut Criterion) {
+    c.bench_function("fib 20", |b| b.iter(|| fibonacci(black_box(20))));
+}
+
+criterion_group!(benches, criterion_benchmark);
+criterion_main!(benches);
+```
+
 ## Common Patterns
 
 ```rust
 // Unwrap or default
 let value = some_option.unwrap_or(0);
+let value = some_option.unwrap_or_default();
 
 // If let
 if let Some(x) = some_option {
+    println!("{}", x);
+}
+
+// While let
+while let Some(x) = iterator.next() {
     println!("{}", x);
 }
 
@@ -287,24 +663,55 @@ match number {
     n if n > 0 => println!("positive"),
     _ => println!("zero"),
 }
+
+// Turbofish operator
+let numbers = vec!["1", "2", "3"];
+let parsed: Vec<i32> = numbers.iter()
+    .map(|s| s.parse::<i32>().unwrap())
+    .collect();
 ```
 
 ## Cargo Commands
 
 ```bash
-cargo new project_name    # Create new project
-cargo build              # Compile
-cargo run                # Compile and run
-cargo check              # Check without building
-cargo test               # Run tests
-cargo doc --open         # Generate and open docs
-cargo clean              # Remove build artifacts
+# Project management
+cargo new project_name       # Create new project
+cargo init                   # Initialize in existing directory
+cargo build                  # Compile
+cargo build --release        # Compile with optimizations
+cargo run                    # Compile and run
+cargo check                  # Check without building (faster)
+
+# Testing & Quality
+cargo test                   # Run tests
+cargo test test_name         # Run specific test
+cargo test -- --ignored      # Run ignored tests
+cargo bench                  # Run benchmarks
+cargo clippy                 # Linting
+cargo fmt                    # Format code
+
+# Documentation
+cargo doc --open             # Generate and open docs
+
+# Dependencies
+cargo add serde              # Add dependency (requires cargo-edit)
+cargo update                 # Update dependencies
+cargo tree                   # Show dependency tree
+
+# Cleanup
+cargo clean                  # Remove build artifacts
 ```
 
-## Tips
+## Tips & Best Practices
 
-- Use `cargo clippy` for lints
-- Use `cargo fmt` for formatting
-- Read compiler errors carefully - they're helpful!
+- Use `cargo clippy` for lints and suggestions
+- Use `cargo fmt` for consistent formatting
+- Read compiler errors carefully - they're very helpful!
 - Use `println!("{:?}", var)` for debug printing
-- Use `dbg!(var)` for quick debugging
+- Use `dbg!(var)` for quick debugging (prints file, line, and value)
+- Pre-allocate collections when size is known
+- Use iterators instead of manual loops
+- Prefer borrowing over cloning
+- Use `?` operator for error propagation
+- Write tests alongside your code
+- Use `--release` flag for production builds
