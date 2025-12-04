@@ -1,0 +1,17 @@
+[package]
+name = "day-26"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+
+[dev-dependencies]
+criterion = "0.5"
+
+[[bin]]
+name = "solution"
+path = "src/solution.rs"
+
+[[bench]]
+name = "benchmarks"
+harness = false

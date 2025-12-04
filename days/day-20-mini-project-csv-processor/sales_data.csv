@@ -1,0 +1,16 @@
+date,product,quantity,price,region
+2024-01-15,Widget A,100,29.99,North
+2024-01-16,Widget B,50,49.99,South
+2024-01-17,Widget A,75,29.99,East
+2024-01-18,Widget C,200,19.99,West
+2024-01-19,Widget B,30,49.99,North
+2024-01-20,Widget A,120,29.99,South
+2024-01-21,Widget C,150,19.99,East
+2024-01-22,Widget B,80,49.99,West
+2024-01-23,Widget A,90,29.99,North
+2024-01-24,Widget C,175,19.99,South
+2024-01-25,Widget B,60,49.99,East
+2024-01-26,Widget A,110,29.99,West
+2024-01-27,Widget C,140,19.99,North
+2024-01-28,Widget B,70,49.99,South
+2024-01-29,Widget A,85,29.99,East

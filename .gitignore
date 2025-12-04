@@ -1,0 +1,63 @@
+# Rust
+target/
+**/*.rs.bk
+*.pdb
+Cargo.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Build artifacts
+*.o
+*.so
+*.dylib
+*.dll
+*.exe
+
+# Backup files
+*.bak
+*.tmp
+
+# Test coverage
+*.profraw
+*.profdata
+
+# Documentation
+target/doc/
+
+# Benchmark results
+target/criterion/
+
+# Python (for PyO3 days)
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# Data files (keep structure, ignore large data)
+data/raw/*.csv
+data/raw/*.json
+data/raw/*.parquet
+data/processed/*.csv
+data/processed/*.json
+data/processed/*.parquet
+
+# Keep example data
+!data/raw/example.csv
+!data/raw/example.json
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

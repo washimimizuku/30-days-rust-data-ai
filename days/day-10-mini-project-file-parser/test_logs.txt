@@ -1,0 +1,15 @@
+2024-12-04 10:00:00 INFO Application started successfully
+2024-12-04 10:00:05 DEBUG Loading configuration from config.toml
+2024-12-04 10:00:10 INFO Configuration loaded
+2024-12-04 10:00:15 DEBUG Connecting to database at localhost:5432
+2024-12-04 10:00:20 ERROR Database connection failed: timeout
+2024-12-04 10:00:25 WARN Retrying database connection (attempt 1/3)
+2024-12-04 10:00:30 INFO Database connected successfully
+2024-12-04 10:00:35 INFO Server listening on port 8080
+2024-12-04 10:00:40 DEBUG Received request from 192.168.1.100
+2024-12-04 10:00:45 INFO Request processed in 45ms
+2024-12-04 10:00:50 DEBUG Cache hit for key: user_123
+2024-12-04 10:00:55 WARN High memory usage detected: 85%
+2024-12-04 10:01:00 ERROR Failed to write to disk: permission denied
+2024-12-04 10:01:05 INFO Cleanup task started
+2024-12-04 10:01:10 DEBUG Removed 150 expired cache entries
